@@ -96,6 +96,7 @@
         globalThis.BounceSnippetLoading = true;
         await script(new URL("game-" + version + ".js", base));
         const machines = new Set();
+        const pending = [];
         for (const element of elements) {
             const machine = (element.getAttribute("machine") || "BB1").trim().toLowerCase();
             if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(machine) || machines.has(machine)) {
@@ -104,9 +105,10 @@
             }
             machines.add(machine);
             const scoreBoard = world === "b0922e" && machine === "bb1" ? "bounce" : "bounce:" + world + ":" + machine;
-            await mountMachine(scene, version, element, machine, scoreBoard)
-                .catch(error => console.error("Bounce & Bank " + machine + ":", error));
+            pending.push(mountMachine(scene, version, element, machine, scoreBoard)
+                .catch(error => console.error("Bounce & Bank " + machine + ":", error)));
         }
+        await Promise.all(pending);
     }
 
     window.addEventListener("bs-loaded", () => {
